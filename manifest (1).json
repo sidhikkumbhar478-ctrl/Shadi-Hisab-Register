@@ -1,12 +1,18 @@
 {
-  "background_color": "#edf2f7",
+  "background_color": "#ffffff",
   "dir": "ltr",
   "display": "standalone",
-  "name": "Smart Salary Manager",
+  "name": "Shadi Hisab Register",
   "orientation": "any",
-  "scope": "/",
-  "short_name": "Smart Salary",
-  "start_url": "/",
+  "scope": "/Shadi-Hisab-Register/",
+  "short_name": "Shadi Hisab",
+  "start_url": "/Shadi-Hisab-Register/",
   "theme_color": "#1746a2",
-  "description": "Manage your salary, expenses and savings easily."
+  "id": "shadi-hisab-register",
+  "description": "Manage wedding gifts, cash, expenses and guest records easily.",
+  "lang": "en",
+  "categories": [
+    "business",
+    "productivity"
+  ]
 }
