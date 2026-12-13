@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#9f1239">
+<title>Shadi Hisab Register</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--red:#9f1239;--green:#166534;--ink:#1f2937;--muted:#64748b;--line:#e5e7eb;--bg:#fff7f7}
+*{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);font-family:Arial,"Noto Sans Devanagari",sans-serif;color:var(--ink)}
+.container{max-width:1250px;margin:auto;background:#fff;padding:18px;border-radius:16px;box-shadow:0 8px 28px #00000012;border-top:7px solid var(--red)}
+h1{text-align:center;color:var(--red);font-size:25px;margin:4px 0 18px}.sub{text-align:center;color:var(--muted);font-size:13px;margin:-10px 0 18px}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.group{display:flex;flex-direction:column;min-width:0}.wide{grid-column:span 4}
+label{font-size:12px;font-weight:700;color:var(--red);margin:0 0 5px}
+input{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;min-width:0;background:white}
+input:focus{outline:2px solid #fecdd3;border-color:#be123c}input[type=file]{padding:7px;font-size:12px}
+.preview{width:66px;height:66px;object-fit:cover;border:1px solid var(--line);border-radius:8px;margin-top:7px}
+.actions,.tools{display:flex;gap:9px;grid-column:span 4;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:12px 14px;font-weight:700;cursor:pointer;font-size:14px}
+button:disabled{opacity:.55;cursor:wait}.primary{background:var(--red);color:#fff;flex:2}.secondary{background:var(--green);color:#fff;flex:1}.light{background:#f1f5f9;color:#334155}.backup{background:#14532d;color:white}.restore{background:#1d4ed8;color:white}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:#fff1f2;border:1px solid #ffe4e6;padding:13px;border-radius:10px}.stat small{display:block;color:#881337;font-weight:700;margin-bottom:5px}.stat strong{font-size:20px;color:#881337}
+.tools{align-items:center;margin:15px 0}.tools input{flex:1;min-width:180px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:1300px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:middle;max-width:190px;overflow-wrap:anywhere}
+th{background:var(--red);color:white;position:sticky;top:0;white-space:nowrap}tbody tr:nth-child(even){background:#fffafa}.photo{width:54px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.row-actions{display:flex;gap:5px}.row-actions button{padding:7px 9px;font-size:12px}.edit{background:#dbeafe;color:#1e40af}.del{background:#fee2e2;color:#991b1b}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:12px}.empty{text-align:center;color:var(--muted);padding:24px}
+.backup-panel{padding:13px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;margin:14px 0}.backup-panel strong{color:#166534}
+@media(max-width:760px){body{padding:7px}.container{padding:12px}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wide,.actions,.tools{grid-column:span 2}h1{font-size:21px}.summary{grid-template-columns:1fr}.stat{padding:10px}.actions button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🌹 Shadi Hisab Register 🌹</h1>
+<p class="sub">Har entry ka hisab, photo aur total ek jagah</p>
+
+<div class="backup-panel">
+<strong>🔐 Complete Backup / Restore</strong>
+<p class="note">Backup file mein sabhi entries, amounts, naam, address aur photos rahengi. Backup file ko doosre phone mein bhejkar Restore karein.</p>
+<div class="actions" style="grid-column:auto">
+<button type="button" class="backup" id="backupBtn">Complete Backup Download</button>
+<button type="button" class="restore" id="restoreBtn">Backup Restore</button>
+<input type="file" id="backupFile" accept=".json,application/json" hidden>
+</div>
+</div>
+
+<div class="backup-panel" style="background:#eff6ff;border-color:#bfdbfe">
+<strong style="color:#1d4ed8">📊 Excel se Naam / Address List Load Karein</strong>
+<p class="note">Optional: Excel/CSV file ki pehli row mein headings hon. Pehle 4 columns: Label, First Name, Last Name, Address.</p>
+<input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
+</div>
+
+<form id="entryForm" class="form-grid">
+<div class="group"><label for="entryDate">Tarikh</label><input type="date" id="entryDate" required></div>
+<div class="group"><label for="entryTime">Samay</label><input type="time" id="entryTime" required></div>
+<div class="group"><label for="inLabel">Label</label><input list="listLabel" id="inLabel"><datalist id="listLabel"></datalist></div>
+<div class="group"><label for="inFname">First Name *</label><input list="listFname" id="inFname" autocomplete="off"><datalist id="listFname"></datalist></div>
+<div class="group"><label for="inLname">Last Name</label><input list="listLname" id="inLname" autocomplete="off"><datalist id="listLname"></datalist></div>
+<div class="group"><label for="nickName">Nickname</label><input id="nickName"></div>
+<div class="group wide"><label for="address">Address</label><input list="listAddress" id="address" autocomplete="off"><datalist id="listAddress"></datalist></div>
+<div class="group"><label for="nidhar">Nidhar (₹)</label><input type="number" id="nidhar" min="0" step="0.01" value="0"></div>
+<div class="group"><label for="vasnCash">Vasn Cash (₹)</label><input type="number" id="vasnCash" min="0" step="0.01" value="0"></div>
+<div class="group"><label for="vasnImage">Vasn Image</label><input type="file" id="vasnImage" accept="image/*"><img id="vasnPreview" class="preview" alt="Vasn photo preview" hidden></div>
+<div class="group"><label for="mandvi">Mandvi (₹)</label><input type="number" id="mandvi" min="0" step="0.01" value="0"></div>
+<div class="group"><label for="cash">Cash (₹)</label><input type="number" id="cash" min="0" step="0.01" value="0"></div>
+<div class="group"><label for="giftCash">Gift Cash (₹)</label><input type="number" id="giftCash" min="0" step="0.01" value="0"></div>
+<div class="group"><label for="giftImage">Gift Image</label><input type="file" id="giftImage" accept="image/*"><img id="giftPreview" class="preview" alt="Gift photo preview" hidden></div>
+<div class="group wide"><label for="giftDetails">Gift ki tafseel / Note</label><input id="giftDetails" placeholder="Jaise: bartan, kapde, envelope..."></div>
+<div class="actions">
+<button class="primary" type="submit" id="saveBtn">Entry Register Karein</button>
+<button class="light" type="button" id="cancelEdit" hidden>Editing Cancel</button>
+<button class="secondary" type="button" id="exportBtn">Excel Download ↓</button>
+</div>
+</form>
+
+<div class="summary">
+<div class="stat"><small>Grand Total</small><strong id="grandTotal">₹0</strong></div>
+<div class="stat"><small>Total Entries</small><strong id="entryCount">0</strong></div>
+<div class="stat"><small>Vasn Cash + Gift Cash</small><strong id="giftVasnTotal">₹0</strong></div>
+</div>
+<div class="tools">
+<input id="searchBox" placeholder="Naam, address ya gift detail se search karein...">
+<button type="button" class="light" id="clearSearch">Search Clear</button>
+</div>
+<div class="table-wrap">
+<table id="mainTable">
+<thead><tr><th>S.No</th><th>Tarikh</th><th>Samay</th><th>Label</th><th>First Name</th><th>Last Name</th><th>Nickname</th><th>Address</th><th>Nidhar</th><th>Vasn Cash</th><th>Vasn Photo</th><th>Mandvi</th><th>Cash</th><th>Gift Cash</th><th>Gift Photo</th><th>Gift Detail</th><th>Entry Total</th><th>Action</th></tr></thead>
+<tbody id="entryRows"></tbody>
+</table>
+<div id="emptyState" class="empty">Abhi koi entry nahi hai. Upar form bhar kar pehli entry add karein.</div>
+</div>
+<p class="note">Zaroori: Data isi device/browser mein save hota hai. Har phone par alag data rahega. Doosre phone mein HTML file kholkar Backup Restore se JSON backup select karein. Backup restore karne par us phone ka maujooda data replace ho jayega; pehle uska backup bana lein. Excel export mein photo embed nahi hoti, lekin Complete Backup mein photos bhi hoti hain. Internet Excel feature ke liye zaroori hai.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const STORAGE_KEY='shadiHisabRegister_v3';
+let entries=[],editId=null;
+
+function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function nowTime(){return new Date().toTimeString().slice(0,5);}
+function money(n){return '₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
+function num(id){const n=Number($(id).value||0);return Number.isFinite(n)?n:0;}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));return true;}catch(e){alert('Phone storage full ho sakta hai. Photos chhoti karein ya purana data backup karke space banayein.');return false;}}
+function load(){try{entries=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(!Array.isArray(entries))entries=[];}catch(e){entries=[];}}
+function fileToSmallData(file){return new Promise((resolve,reject)=>{if(!file){resolve(null);return;}if(!file.type.startsWith('image/')){reject(new Error('Sirf image file select karein.'));return;}const reader=new FileReader();reader.onerror=()=>reject(new Error('Photo read nahi ho payi.'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('Photo open nahi ho payi.'));img.onload=()=>{const scale=Math.min(900/img.width,900/img.height,1);const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve({data:c.toDataURL('image/jpeg',0.78),name:file.name});};img.src=reader.result;};reader.readAsDataURL(file);});}
+function showPreview(inputId,previewId){const f=$(inputId).files[0],p=$(previewId);if(!f){p.hidden=true;p.removeAttribute('src');return;}if(!f.type.startsWith('image/')){alert('Sirf image file select karein.');$(inputId).value='';return;}p.src=URL.createObjectURL(f);p.hidden=false;}
+$('vasnImage').addEventListener('change',()=>showPreview('vasnImage','vasnPreview'));
+$('giftImage').addEventListener('change',()=>showPreview('giftImage','giftPreview'));
+function resetForm(){$('entryForm').reset();$('entryDate').value=todayISO();$('entryTime').value=nowTime();['nidhar','vasnCash','mandvi','cash','giftCash'].forEach(id=>$(id).value='0');['vasnPreview','giftPreview'].forEach(id=>{$(id).hidden=true;$(id).removeAttribute('src');});editId=null;$('saveBtn').textContent='Entry Register Karein';$('cancelEdit').hidden=true;}
+function total(e){return ['nidhar','vasnCash','mandvi','cash','giftCash'].reduce((s,k)=>s+(Number(e[k])||0),0);}
+function render(){const q=$('searchBox').value.trim().toLowerCase();const shown=entries.filter(e=>[e.label,e.fname,e.lname,e.nickname,e.address,e.giftDetails].join(' ').toLowerCase().includes(q));$('entryRows').innerHTML='';shown.forEach((e,i)=>{const tr=document.createElement('tr');const vals=[i+1,e.date,e.time,e.label,e.fname,e.lname,e.nickname,e.address,money(e.nidhar),money(e.vasnCash),e.vasnImage?.name||'-',money(e.mandvi),money(e.cash),money(e.giftCash),e.giftImage?.name||'-',e.giftDetails,money(total(e))];vals.forEach((v,idx)=>{const td=document.createElement('td');if(idx===10&&e.vasnImage?.data){const im=document.createElement('img');im.src=e.vasnImage.data;im.className='photo';im.alt='Vasn photo';td.append(im);}else if(idx===14&&e.giftImage?.data){const im=document.createElement('img');im.src=e.giftImage.data;im.className='photo';im.alt='Gift photo';td.append(im);}else td.textContent=v??'-';tr.append(td);});const action=document.createElement('td'),wrap=document.createElement('div');wrap.className='row-actions';const edit=document.createElement('button');edit.className='edit';edit.textContent='Edit';edit.onclick=()=>startEdit(e.id);const del=document.createElement('button');del.className='del';del.textContent='Delete';del.onclick=()=>deleteEntry(e.id);wrap.append(edit,del);action.append(wrap);tr.append(action);$('entryRows').append(tr);});$('emptyState').hidden=shown.length>0;const grand=entries.reduce((s,e)=>s+total(e),0);$('grandTotal').textContent=money(grand);$('entryCount').textContent=entries.length;$('giftVasnTotal').textContent=money(entries.reduce((s,e)=>s+(+e.vasnCash||0)+(+e.giftCash||0),0));}
+$('entryForm').addEventListener('submit',async ev=>{ev.preventDefault();if(!$('inFname').value.trim()&&!$('inLabel').value.trim()){alert('Naam ya Label likhna zaroori hai.');return;}const nums=['nidhar','vasnCash','mandvi','cash','giftCash'];if(nums.some(id=>num(id)<0)){alert('Rakam 0 se kam nahi ho sakti.');return;}$('saveBtn').disabled=true;try{const old=entries.find(e=>e.id===editId);const vf=$('vasnImage').files[0],gf=$('giftImage').files[0];const vasnImage=vf?await fileToSmallData(vf):(old?.vasnImage||null);const giftImage=gf?await fileToSmallData(gf):(old?.giftImage||null);const e={id:editId||String(Date.now())+'_'+Math.random().toString(36).slice(2),date:$('entryDate').value,time:$('entryTime').value,label:$('inLabel').value.trim(),fname:$('inFname').value.trim(),lname:$('inLname').value.trim(),nickname:$('nickName').value.trim(),address:$('address').value.trim(),nidhar:num('nidhar'),vasnCash:num('vasnCash'),vasnImage,mandvi:num('mandvi'),cash:num('cash'),giftCash:num('giftCash'),giftImage,giftDetails:$('giftDetails').value.trim()};if(editId)entries=entries.map(x=>x.id===editId?e:x);else entries.push(e);if(save()){resetForm();render();}}catch(err){alert(err.message||'Photo save nahi ho payi.');}finally{$('saveBtn').disabled=false;}});
+function startEdit(id){const e=entries.find(x=>x.id===id);if(!e)return;editId=id;const map={entryDate:'date',entryTime:'time',inLabel:'label',inFname:'fname',inLname:'lname',nickName:'nickname',address:'address',nidhar:'nidhar',vasnCash:'vasnCash',mandvi:'mandvi',cash:'cash',giftCash:'giftCash',giftDetails:'giftDetails'};Object.entries(map).forEach(([id,k])=>$(id).value=e[k]??'');[['vasnPreview',e.vasnImage],['giftPreview',e.giftImage]].forEach(([id,p])=>{if(p?.data){$(id).src=p.data;$(id).hidden=false;}else{$(id).hidden=true;$(id).removeAttribute('src');}});$('saveBtn').textContent='Changes Save Karein';$('cancelEdit').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+function deleteEntry(id){if(!confirm('Kya aap is entry ko delete karna chahte hain?'))return;entries=entries.filter(e=>e.id!==id);save();if(editId===id)resetForm();render();}
+$('cancelEdit').onclick=resetForm;$('searchBox').addEventListener('input',render);$('clearSearch').onclick=()=>{$('searchBox').value='';render();};
+
+$('backupBtn').onclick=()=>{try{const backup={app:'Shadi Hisab Register',formatVersion:1,createdAt:new Date().toISOString(),entries};const blob=new Blob([JSON.stringify(backup)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Shadi_Hisab_Complete_Backup_'+todayISO()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);alert('Complete Backup download ho gaya. Is file ko surakshit jagah rakhein.');}catch(e){alert('Backup nahi ban paya. Phone storage check karein.');}};
+$('restoreBtn').onclick=()=> $('backupFile').click();
+$('backupFile').addEventListener('change',async ev=>{const file=ev.target.files[0];if(!file)return;try{const text=await file.text();const obj=JSON.parse(text);if(!obj||obj.app!=='Shadi Hisab Register'||!Array.isArray(obj.entries))throw new Error('Yeh Shadi Hisab ki valid Backup file nahi hai.');if(!confirm('Restore karne par is phone ka abhi ka Shadi Hisab data replace ho jayega. Pehle current data ka Backup bana lein. Kya Restore karein?'))return;const valid=obj.entries.every(e=>e&&typeof e==='object'&&e.id!=null);if(!valid)throw new Error('Backup file mein kuch entries sahi nahi hain.');entries=obj.entries;if(save()){resetForm();render();alert('Backup Restore ho gaya. Sabhi entries aur backup mein maujood photos load ho gayi hain.');}}catch(err){alert(err.message||'Backup file read nahi ho payi.');}finally{$('backupFile').value='';}});
+
+$('excelFile').addEventListener('change',ev=>{
+ const file=ev.target.files[0];if(!file)return;
+ if(!window.XLSX){alert('Excel library load nahi hui. Internet on karke page refresh karein.');ev.target.value='';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const wb=XLSX.read(reader.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];
+   const rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+   const headers=XLSX.utils.sheet_to_json(ws,{header:1})[0]||[];
+   const targets=['listLabel','listFname','listLname','listAddress'];
+   const fields=['inLabel','inFname','inLname','address'];
+   targets.forEach((listId,i)=>{
+    const list=$(listId);if(!list)return;list.innerHTML='';
+    const key=headers[i];if(!key)return;
+    [...new Set(rows.map(r=>r[key]).filter(v=>v!==''&&v!=null))].forEach(v=>{
+     const op=document.createElement('option');op.value=String(v);list.append(op);
+    });
+   });
+   alert('Excel ki naam/address list load ho gayi. Ab form mein naam ya address type karke suggestion chun sakte hain.');
+  }catch(err){alert('Excel file read nahi hui. Sahi .xlsx, .xls ya .csv file chunein.');}
+ };
+ reader.onerror=()=>alert('Excel file read nahi ho payi.');
+ reader.readAsArrayBuffer(file);
+});
+
+$('exportBtn').onclick=()=>{if(!window.XLSX){alert('Excel library load nahi hui. Internet on karke page refresh karein.');return;}const data=[['S.No','Tarikh','Samay','Label','First Name','Last Name','Nickname','Address','Nidhar','Vasn Cash','Vasn Image File','Mandvi','Cash','Gift Cash','Gift Image File','Gift Detail','Entry Total']];entries.forEach((e,i)=>data.push([i+1,e.date,e.time,e.label,e.fname,e.lname,e.nickname,e.address,e.nidhar,e.vasnCash,e.vasnImage?.name||'',e.mandvi,e.cash,e.giftCash,e.giftImage?.name||'',e.giftDetails,total(e)]));const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=data[0].map(()=>({wch:18}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Shadi Hisab');XLSX.writeFile(wb,'Shadi_Hisaab.xlsx');};
+load();resetForm();render();
+</script>
+</body>
+</html>
