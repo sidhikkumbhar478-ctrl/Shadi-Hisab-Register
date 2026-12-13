@@ -1,0 +1,12 @@
+{
+  "background_color": "#edf2f7",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Smart Salary Manager",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Smart Salary",
+  "start_url": "/",
+  "theme_color": "#1746a2",
+  "description": "Manage your salary, expenses and savings easily."
+}
