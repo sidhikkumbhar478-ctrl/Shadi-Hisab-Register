@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shadi-hisab-v2';
+const CACHE_NAME = 'shadi-hisab-v3';
 const FILES = [
   './',
   './index.html',
